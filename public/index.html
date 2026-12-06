@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2026-27 Playoff Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="#/picks" class="brand">
+        <span class="brand-mark">PP</span>
+        <span class="brand-text">Playoff Predictor <small>2026-27</small></span>
+      </a>
+      <nav class="nav">
+        <a href="#/picks" data-nav="picks">Make Picks</a>
+        <a href="#/leaderboard" data-nav="leaderboard">Leaderboard</a>
+        <a href="#/rules" data-nav="rules">Rules</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow" id="hero-eyebrow">12-Team Bracket</p>
+      <h1 id="hero-title">Predict the National Champion</h1>
+      <p class="hero-sub" id="hero-sub"></p>
+    </div>
+  </section>
+
+  <main class="wrap" id="app"></main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      An unofficial fan prediction game. Not affiliated with the College Football Playoff.
+      · <a href="#/admin">Admin</a>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

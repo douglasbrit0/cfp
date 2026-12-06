@@ -1,0 +1,13 @@
+{
+  "name": "cfp-predictor",
+  "version": "1.0.0",
+  "description": "2026-27 College Football Playoff bracket predictor with scoreline picks and a leaderboard",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  }
+}
