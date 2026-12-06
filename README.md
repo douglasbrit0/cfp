@@ -13,45 +13,59 @@ A perfect bracket scores **280**. **Tiebreaker:** for each finished game, add th
 
 ## Running it
 
-Requires Node.js 22.13 or later. It uses the built-in `node:sqlite`, so there is no `npm install` and no dependencies.
+Requires Node.js 20 or later and a Postgres database. The live site uses Retool Database, which is Postgres, and the CFP Pool Admin dashboard in Retool reads the same tables. The tables (`cfp_settings`, `cfp_entries`) are created automatically on first request.
 
 ```bash
-ADMIN_PASSWORD=choose-something npm start
+npm install
+DATABASE_URL=postgres://localhost/cfp ADMIN_PASSWORD=choose-something npm start
 # open http://localhost:3000
 ```
 
 | Env var | Default | Purpose |
 |---|---|---|
-| `PORT` | `3000` | HTTP port |
+| `DATABASE_URL` | *(required)* | Postgres connection string |
 | `ADMIN_PASSWORD` | *(unset: admin disabled)* | Password for `/#/admin` |
-| `DB_PATH` | `./data/cfp.db` | SQLite file location |
+| `PORT` | `3000` | HTTP port (local server only) |
+
+## Testing
+
+`npm test` runs the scoring tests. The API tests also run when `TEST_DATABASE_URL` is set. They wipe the pool tables in that database, so use a throwaway one:
+
+```bash
+createdb cfp_test
+TEST_DATABASE_URL=postgres://localhost/cfp_test npm test
+dropdb cfp_test
+```
 
 ## Running the pool
 
 1. Open `/#/admin` and enter the 12 teams by seed. Picks open once all 12 seeds are filled in. You can also add bowl names or dates as game labels.
 2. Check the pick deadline. It defaults to the first kickoff, Fri Dec 18, 2026 at 8:00 PM ET.
 3. Share the link. Players save their bracket with a name and PIN and can edit it until the deadline.
-4. After the deadline, every bracket becomes public. Enter final scores in **Results** as games finish, and the leaderboard updates right away.
+4. After the deadline, every bracket becomes public. Enter final scores in **Results** (here or in the Retool dashboard) as games finish, and the leaderboard updates right away.
 
-## Deploying
+## Deploying to Vercel (free)
 
-This is a single Node process that stores data in one SQLite file, so it needs a host with a **persistent disk**:
+1. In Vercel, choose **Add New → Project** and import this GitHub repo. Leave the framework preset as **Other**. `vercel.json` already sets everything else.
+2. Under **Environment Variables**, add:
+   - `DATABASE_URL`: the external connection string from Retool Database (open **Database** in Retool and look in its settings for the connection string).
+   - `ADMIN_PASSWORD`: a password for the site's admin page.
+3. Click **Deploy**. Vercel serves `public/` as static files and runs `api/index.js` as a function for every `/api/*` request.
 
-- **Render**: Web Service, start command `npm start`, add a Disk mounted at e.g. `/var/data`, and set `DB_PATH=/var/data/cfp.db`.
-- **Railway / Fly.io**: attach a volume and point `DB_PATH` at it.
-
-Static-only hosts like GitHub Pages and Netlify won't work, because the app needs a server to store picks.
+Every push to `main` redeploys automatically.
 
 ## Project layout
 
 ```
-server.js           HTTP server, JSON API, SQLite storage
+app.js              Request handler: JSON API, Postgres storage, static files
+server.js           Local HTTP server (npm start)
+api/index.js        Vercel function; vercel.json rewrites /api/* to it
 public/bracket.js   Bracket structure + scoring (shared by server and browser)
 public/app.js       Front end (vanilla JS, hash routes: picks, leaderboard, rules, entry/:id, admin)
 public/styles.css   Styles
-test/               Scoring tests (npm test)
+test/               Scoring and API tests (npm test)
 ```
 
-To change point values or the bracket shape, edit `ROUNDS` / `GAMES` in `public/bracket.js`.
+To change point values or the bracket shape, edit `ROUNDS` / `GAMES` in `public/bracket.js`, and the copies in the Retool dashboard (`frontend/lib/bracket.ts` and `backend/shared/bracket.ts`).
 
 *Unofficial and not affiliated with the College Football Playoff.*
