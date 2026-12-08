@@ -1,6 +1,7 @@
 import {
   ROUNDS, GAMES, GAME_BY_ID, ROUND_BY_ID, MAX_SCORE, resolve, dependents,
 } from './bracket.js';
+import { logoUrl } from './logos.js';
 
 const app = document.getElementById('app');
 let S = null; // server state from /api/state
@@ -35,6 +36,23 @@ async function api(path, { method = 'GET', body, admin = false } = {}) {
 }
 
 const teamName = (seed) => S.teams[seed] || `Seed ${seed}`;
+
+/** Logo image for a seed, or null when the team has no known logo. Decorative: the name is always shown. */
+function teamLogo(seed, cls = 'logo', size = 80) {
+  const src = seed ? logoUrl(S.teams[seed], size) : null;
+  if (!src) return null;
+  const img = el('img', { class: cls, src, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' });
+  img.addEventListener('error', () => img.remove());
+  return img;
+}
+
+/** Set a bracket row's logo slot to the seed's logo (or leave it empty). */
+function setLogo(slot, seed) {
+  const src = seed ? logoUrl(S.teams[seed]) : null;
+  if (slot.dataset.src === (src ?? '')) return;
+  slot.dataset.src = src ?? '';
+  slot.replaceChildren(src ? teamLogo(seed) : '');
+}
 const gameLabel = (g) => S.labels[g.id] || g.label;
 const fmtDate = (iso) => new Date(iso).toLocaleString(undefined, {
   weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
@@ -87,6 +105,7 @@ function renderBracket({ scores, editable = false, results = null, scored = null
     const rows = {};
     for (const side of ['top', 'bottom']) {
       const seedEl = el('span', { class: 'seed' });
+      const logoEl = el('span', { class: 'logo-slot' });
       const nameEl = el('span', { class: 'tname' });
       let scoreEl;
       if (editable) {
@@ -105,7 +124,7 @@ function renderBracket({ scores, editable = false, results = null, scored = null
       } else {
         scoreEl = el('span', { class: 'score-ro' });
       }
-      rows[side] = { row: el('div', { class: 'team' }, seedEl, nameEl, scoreEl), seedEl, nameEl, scoreEl };
+      rows[side] = { row: el('div', { class: 'team' }, seedEl, logoEl, nameEl, scoreEl), seedEl, logoEl, nameEl, scoreEl };
       node.append(rows[side].row);
     }
     const actual = el('div', { class: 'actual' });
@@ -130,6 +149,7 @@ function renderBracket({ scores, editable = false, results = null, scored = null
         const seed = r[side];
         const x = c.rows[side];
         x.seedEl.textContent = seed ?? '';
+        setLogo(x.logoEl, seed);
         x.nameEl.textContent = seed ? teamName(seed) : placeholder(g[side]);
         x.nameEl.title = x.nameEl.textContent;
         x.nameEl.classList.toggle('tbd', !seed);
@@ -174,6 +194,7 @@ function renderBracket({ scores, editable = false, results = null, scored = null
 function championBanner(seed, label = 'Your national champion') {
   return el('div', { class: 'champion-banner' },
     el('div', { class: 'lbl' }, label),
+    seed ? teamLogo(seed, 'champ-logo', 240) : null,
     el('div', { class: 'team-name' }, seed ? teamName(seed) : '—'));
 }
 
@@ -339,7 +360,7 @@ async function viewLeaderboard() {
           el('tbody', {}, rows.map((r) => el('tr', { style: r.id === myId ? 'background:#1f1a0c' : null },
             el('td', { class: 'rank' }, r.rank),
             el('td', {}, locked ? el('a', { href: `#/entry/${r.id}` }, r.name) : r.name),
-            locked ? el('td', {}, r.champion ? teamName(r.champion) : '—') : null,
+            locked ? el('td', {}, r.champion ? el('span', { class: 'with-logo' }, teamLogo(r.champion, 'logo sm'), teamName(r.champion)) : '—') : null,
             el('td', { class: 'num' }, `${r.correct}/${r.decided}`),
             el('td', { class: 'num' }, r.potential),
             el('td', { class: 'num' }, r.decided ? r.scoreError : '—'),

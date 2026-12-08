@@ -167,12 +167,18 @@ input:disabled { opacity: .45; }
 .game-label .tag.good { color: var(--green); }
 .game-label .tag.bad { color: var(--red); }
 .team {
-  display: grid; grid-template-columns: 26px 1fr 58px;
+  display: grid; grid-template-columns: 26px 24px 1fr 58px;
   align-items: center; gap: 8px;
   padding: 7px 10px; min-height: 42px;
 }
 .team + .team { border-top: 1px solid var(--line); }
 .team .seed { font-family: var(--display); font-weight: 700; color: var(--gold); font-size: 16px; text-align: center; }
+.team .logo-slot { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; }
+.logo { width: 24px; height: 24px; object-fit: contain; display: block; }
+.logo.sm { width: 20px; height: 20px; }
+.team.lose .logo, .team.out .logo { opacity: .45; }
+.with-logo { display: inline-flex; align-items: center; gap: 8px; }
+.champ-logo { display: block; width: 96px; height: 96px; object-fit: contain; margin: 10px auto 6px; }
 .team .tname { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .team .tname.tbd { color: var(--muted); font-weight: 400; font-style: italic; }
 .team .score {
